@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #B069DB;
-  --color-brand-hover: #9A52C4;
-  --color-brand-soft: #F5EDFC;
-  --color-brand-muted: #E8D4F4;
-  --color-brand-dark: #6B3F87;
+  --color-brand: #3d295a;
+  --color-brand-hover: #2f1f45;
+  --color-brand-soft: #f3eff7;
+  --color-brand-muted: #dcd2e8;
+  --color-brand-dark: #2a1c40;
 }
 
 html,
@@ -18,7 +18,7 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: #ffffff;
-  color: #4A3060;
+  color: #2a1c40;
 }
 
 button,
