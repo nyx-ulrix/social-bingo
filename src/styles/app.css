@@ -73,7 +73,7 @@ body {
 .bingo-tile--completed {
   border-color: #22c55e;
   background: #14532d;
-  cursor: default;
+  cursor: pointer;
 }
 
 .bingo-tile:disabled {

@@ -40,6 +40,13 @@ create policy "Anyone can insert submissions"
   to anon, authenticated
   with check (true);
 
+create policy "Anyone can update submissions"
+  on public.submissions
+  for update
+  to anon, authenticated
+  using (true)
+  with check (true);
+
 -- storage bucket for photos
 insert into storage.buckets (id, name, public)
 values ('submissions', 'submissions', true)
@@ -55,6 +62,12 @@ create policy "Anyone can upload submission photos"
 create policy "Anyone can read submission photos"
   on storage.objects
   for select
+  to anon, authenticated
+  using (bucket_id = 'submissions');
+
+create policy "Anyone can delete submission photos"
+  on storage.objects
+  for delete
   to anon, authenticated
   using (bucket_id = 'submissions');
 
@@ -86,3 +99,7 @@ insert into public.bingo_tiles (position, prompt_text) values
   (24, 'Selfie with someone who has the same birthday month as you'),
   (25, 'Group photo with three new people you just met')
 on conflict (position) do nothing;
+
+-- expose tables to the Supabase Data API
+grant select on public.bingo_tiles to anon, authenticated;
+grant select, insert, update on public.submissions to anon, authenticated;

@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { supabase } from '../lib/supabase'
-import type { BingoTile } from '../types/database'
+import type { BingoTile, Submission } from '../types/database'
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024
 
 type CameraCaptureProps = {
   tile: BingoTile
+  existingSubmission: Submission | null
   onClose: () => void
   onSuccess: () => void
 }
 
 type CaptureState = 'preview' | 'uploading' | 'error'
 
-export function CameraCapture({ tile, onClose, onSuccess }: CameraCaptureProps) {
+export function CameraCapture({ tile, existingSubmission, onClose, onSuccess }: CameraCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -78,6 +79,7 @@ export function CameraCapture({ tile, onClose, onSuccess }: CameraCaptureProps) 
     setError(null)
 
     const storagePath = `${tile.id}/${Date.now()}.jpg`
+    const oldStoragePath = existingSubmission?.storage_path
 
     const { error: uploadError } = await supabase.storage
       .from('submissions')
@@ -92,15 +94,37 @@ export function CameraCapture({ tile, onClose, onSuccess }: CameraCaptureProps) 
       return
     }
 
-    const { error: insertError } = await supabase.from('submissions').insert({
-      tile_id: tile.id,
-      storage_path: storagePath,
-    })
+    if (existingSubmission) {
+      const { error: updateError } = await supabase
+        .from('submissions')
+        .update({
+          storage_path: storagePath,
+          captured_at: new Date().toISOString(),
+        })
+        .eq('id', existingSubmission.id)
 
-    if (insertError) {
-      setState('error')
-      setError(insertError.message)
-      return
+      if (updateError) {
+        await supabase.storage.from('submissions').remove([storagePath])
+        setState('error')
+        setError(updateError.message)
+        return
+      }
+
+      if (oldStoragePath && oldStoragePath !== storagePath) {
+        await supabase.storage.from('submissions').remove([oldStoragePath])
+      }
+    } else {
+      const { error: insertError } = await supabase.from('submissions').insert({
+        tile_id: tile.id,
+        storage_path: storagePath,
+      })
+
+      if (insertError) {
+        await supabase.storage.from('submissions').remove([storagePath])
+        setState('error')
+        setError(insertError.message)
+        return
+      }
     }
 
     stopStream()
@@ -216,7 +240,7 @@ export function CameraCapture({ tile, onClose, onSuccess }: CameraCaptureProps) 
             className="camera-overlay__capture"
             onClick={handleCapture}
           >
-            Capture
+            {existingSubmission ? 'Retake' : 'Capture'}
           </button>
         </div>
       ) : null}

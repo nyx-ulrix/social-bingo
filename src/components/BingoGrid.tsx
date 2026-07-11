@@ -82,6 +82,7 @@ export function BingoGrid() {
       {selectedTile ? (
         <CameraCapture
           tile={selectedTile}
+          existingSubmission={getSubmissionForTile(selectedTile.id) ?? null}
           onClose={() => setSelectedTile(null)}
           onSuccess={() => {
             setSelectedTile(null)

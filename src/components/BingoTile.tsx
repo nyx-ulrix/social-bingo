@@ -13,8 +13,7 @@ export function BingoTile({ tile, completed, photoUrl, onSelect }: BingoTileProp
       type="button"
       className={`bingo-tile${completed ? ' bingo-tile--completed' : ''}`}
       onClick={() => onSelect(tile)}
-      disabled={completed}
-      aria-label={`Tile ${tile.position}: ${tile.prompt_text}${completed ? ' (completed)' : ''}`}
+      aria-label={`Tile ${tile.position}: ${tile.prompt_text}${completed ? ' (tap to retake photo)' : ''}`}
     >
       {completed && photoUrl ? (
         <img className="bingo-tile__photo" src={photoUrl} alt="" />
