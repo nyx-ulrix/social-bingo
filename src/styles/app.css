@@ -474,6 +474,36 @@ body {
   cursor: pointer;
 }
 
+.leaderboard-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-primary-soft);
+  border-bottom: 1px solid rgba(176, 105, 219, 0.25);
+}
+
+.leaderboard-bar__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.leaderboard-bar__label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.2;
+}
+
+.leaderboard-bar__rank {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--color-primary);
+  line-height: 1.2;
+}
+
 .win-overlay {
   position: fixed;
   inset: 0;

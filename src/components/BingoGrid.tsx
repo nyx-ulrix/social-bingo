@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
+import { useLeaderboards } from '../hooks/useLeaderboards'
 import { useBingoTiles } from '../hooks/useBingoTiles'
 import { useSubmissions } from '../hooks/useSubmissions'
 import { findWinningLines, getWinningPositions } from '../lib/bingoWin'
 import { isSupabaseConfigured } from '../lib/supabase'
 import type { CachedPlayer } from '../lib/playerStorage'
-import type { BingoTile as BingoTileType } from '../types/database'
+import { getOrCreateDisplayTiles, type DisplayTile } from '../lib/tileShuffle'
 import { BingoTile } from './BingoTile'
 import { CameraCapture } from './CameraCapture'
+import { LeaderboardBar } from './LeaderboardBar'
 import { WinOverlay } from './WinOverlay'
 
 type BingoGridProps = {
@@ -26,19 +28,26 @@ export function BingoGrid({ player, onSignOut, onSessionInvalid }: BingoGridProp
     getSubmissionForTile,
     getPhotoUrl,
   } = useSubmissions(player.id)
+  const { leaderboards, loading: leaderboardsLoading, refresh: refreshLeaderboards } =
+    useLeaderboards(player.id, player.suballiance_number)
 
-  const [selectedTile, setSelectedTile] = useState<BingoTileType | null>(null)
+  const displayTiles = useMemo(() => {
+    const completed = new Set(submissions.map((submission) => submission.tile_id))
+    return getOrCreateDisplayTiles(player.id, tiles, completed)
+  }, [player.id, tiles, submissions])
+
+  const [selectedTile, setSelectedTile] = useState<DisplayTile | null>(null)
   const [winDismissed, setWinDismissed] = useState(false)
 
   const completedPositions = useMemo(() => {
     const positions = new Set<number>()
-    for (const tile of tiles) {
+    for (const tile of displayTiles) {
       if (completedTileIds.has(tile.id)) {
-        positions.add(tile.position)
+        positions.add(tile.displayPosition)
       }
     }
     return positions
-  }, [tiles, completedTileIds])
+  }, [displayTiles, completedTileIds])
 
   const winningLines = useMemo(
     () => findWinningLines(completedPositions),
@@ -107,8 +116,14 @@ export function BingoGrid({ player, onSignOut, onSessionInvalid }: BingoGridProp
         </button>
       </header>
 
+      <LeaderboardBar
+        suballianceNumber={player.suballiance_number}
+        leaderboards={leaderboards}
+        loading={leaderboardsLoading}
+      />
+
       <div className="bingo-grid" role="grid" aria-label="Social bingo board">
-        {tiles.map((tile) => {
+        {displayTiles.map((tile) => {
           const completed = completedTileIds.has(tile.id)
           const submission = getSubmissionForTile(tile.id)
           const photoUrl = submission
@@ -120,7 +135,7 @@ export function BingoGrid({ player, onSignOut, onSessionInvalid }: BingoGridProp
               key={tile.id}
               tile={tile}
               completed={completed}
-              isWinning={winningPositions.has(tile.position)}
+              isWinning={winningPositions.has(tile.displayPosition)}
               photoUrl={photoUrl}
               onSelect={setSelectedTile}
             />
@@ -149,6 +164,7 @@ export function BingoGrid({ player, onSignOut, onSessionInvalid }: BingoGridProp
           onSuccess={() => {
             setSelectedTile(null)
             refresh()
+            refreshLeaderboards()
           }}
           onSessionInvalid={() => {
             setSelectedTile(null)
