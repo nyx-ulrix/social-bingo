@@ -4,7 +4,7 @@ import { usePlayer } from './hooks/usePlayer'
 import './styles/app.css'
 
 function App() {
-  const { player, loading, registering, error, register, signOut } = usePlayer()
+  const { player, loading, registering, error, register, signOut, invalidateSession } = usePlayer()
 
   if (loading) {
     return (
@@ -28,7 +28,13 @@ function App() {
 
   return (
     <div className="app">
-      <BingoGrid player={player} onSignOut={signOut} />
+      <BingoGrid
+        player={player}
+        onSignOut={signOut}
+        onSessionInvalid={() =>
+          invalidateSession('Your session expired. Please sign in again with your name and suballiance number.')
+        }
+      />
     </div>
   )
 }

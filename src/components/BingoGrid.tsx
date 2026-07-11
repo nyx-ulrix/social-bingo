@@ -12,9 +12,10 @@ import { WinOverlay } from './WinOverlay'
 type BingoGridProps = {
   player: CachedPlayer
   onSignOut: () => void
+  onSessionInvalid: () => void
 }
 
-export function BingoGrid({ player, onSignOut }: BingoGridProps) {
+export function BingoGrid({ player, onSignOut, onSessionInvalid }: BingoGridProps) {
   const { tiles, loading: tilesLoading, error: tilesError } = useBingoTiles()
   const {
     submissions,
@@ -144,6 +145,10 @@ export function BingoGrid({ player, onSignOut }: BingoGridProps) {
           onSuccess={() => {
             setSelectedTile(null)
             refresh()
+          }}
+          onSessionInvalid={() => {
+            setSelectedTile(null)
+            onSessionInvalid()
           }}
         />
       ) : null}

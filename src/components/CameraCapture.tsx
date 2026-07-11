@@ -10,6 +10,7 @@ type CameraCaptureProps = {
   existingSubmission: Submission | null
   onClose: () => void
   onSuccess: () => void
+  onSessionInvalid: () => void
 }
 
 type CaptureState = 'preview' | 'uploading' | 'error'
@@ -41,6 +42,7 @@ export function CameraCapture({
   existingSubmission,
   onClose,
   onSuccess,
+  onSessionInvalid,
 }: CameraCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -103,6 +105,12 @@ export function CameraCapture({
     setFacingMode((current) => (current === 'environment' ? 'user' : 'environment'))
   }
 
+  const handleSessionError = (message: string) => {
+    setState('error')
+    setError(message)
+    onSessionInvalid()
+  }
+
   const uploadPhoto = async (blob: Blob) => {
     if (blob.size > MAX_FILE_SIZE) {
       setState('error')
@@ -157,6 +165,10 @@ export function CameraCapture({
 
       if (insertError) {
         await supabase.storage.from('submissions').remove([storagePath])
+        if (insertError.code === '23503') {
+          handleSessionError('Your session expired. Please sign in again.')
+          return
+        }
         setState('error')
         setError(insertError.message)
         return

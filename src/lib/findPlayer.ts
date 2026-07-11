@@ -4,6 +4,18 @@ import { isValidSuballianceNumber, normalizeSuballianceNumber } from './suballia
 
 type PlayerLookup = Pick<Player, 'id' | 'display_name' | 'suballiance_number'>
 
+export async function findPlayerById(id: string): Promise<PlayerLookup | null> {
+  const { data, error } = await supabase
+    .from('players')
+    .select('id, display_name, suballiance_number')
+    .eq('id', id)
+    .maybeSingle()
+
+  if (error || !data) return null
+
+  return data
+}
+
 /**
  * Find a player by suballiance number, treating 01/001/1 as the same group.
  * Matching is done on the website — no database function required.

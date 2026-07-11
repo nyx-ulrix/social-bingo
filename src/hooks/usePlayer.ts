@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { findPlayerBySuballianceNumber, toCachedSuballianceNumber } from '../lib/findPlayer'
+import { findPlayerById, findPlayerBySuballianceNumber, toCachedSuballianceNumber } from '../lib/findPlayer'
 import { displayNamesMatch, normalizeDisplayName } from '../lib/normalizeDisplayName'
 import {
   clearCachedPlayer,
@@ -37,8 +37,46 @@ export function usePlayer() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    setPlayer(getCachedPlayer())
-    setLoading(false)
+    let cancelled = false
+
+    async function loadPlayer() {
+      const cached = getCachedPlayer()
+
+      if (!cached || !isSupabaseConfigured) {
+        if (!cancelled) {
+          setPlayer(cached)
+          setLoading(false)
+        }
+        return
+      }
+
+      const existing = await findPlayerById(cached.id)
+
+      if (cancelled) return
+
+      if (!existing) {
+        clearCachedPlayer()
+        setPlayer(null)
+        setError('Your session expired. Please sign in again with your name and suballiance number.')
+        setLoading(false)
+        return
+      }
+
+      const refreshed = toCachedPlayer(
+        existing.id,
+        existing.display_name,
+        existing.suballiance_number,
+      )
+      setCachedPlayer(refreshed)
+      setPlayer(refreshed)
+      setLoading(false)
+    }
+
+    loadPlayer()
+
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const register = useCallback(async ({ displayName, suballianceNumber }: PlayerRegistration) => {
@@ -134,7 +172,14 @@ export function usePlayer() {
   const signOut = useCallback(() => {
     clearCachedPlayer()
     setPlayer(null)
+    setError(null)
   }, [])
 
-  return { player, loading, registering, error, register, signOut, setError }
+  const invalidateSession = useCallback((message?: string) => {
+    clearCachedPlayer()
+    setPlayer(null)
+    setError(message ?? 'Your session expired. Please sign in again.')
+  }, [])
+
+  return { player, loading, registering, error, register, signOut, invalidateSession, setError }
 }
