@@ -112,7 +112,16 @@ export type Database = {
         Relationships: []
       }
     }
-    Functions: Record<string, never>
+    Functions: {
+      admin_reset_event: {
+        Args: { confirmation_code: string }
+        Returns: {
+          deleted_players: number
+          deleted_submissions: number
+          deleted_storage: number
+        }
+      }
+    }
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>
   }
