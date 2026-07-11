@@ -15,6 +15,26 @@ type CameraCaptureProps = {
 type CaptureState = 'preview' | 'uploading' | 'error'
 type FacingMode = 'environment' | 'user'
 
+async function openCameraStream(facing: FacingMode): Promise<MediaStream> {
+  const attempts: MediaStreamConstraints[] = [
+    { video: { facingMode: { exact: facing } }, audio: false },
+    { video: { facingMode: { ideal: facing } }, audio: false },
+    { video: { facingMode: facing }, audio: false },
+  ]
+
+  let lastError: unknown
+
+  for (const constraints of attempts) {
+    try {
+      return await navigator.mediaDevices.getUserMedia(constraints)
+    } catch (error) {
+      lastError = error
+    }
+  }
+
+  throw lastError ?? new Error('Camera unavailable')
+}
+
 export function CameraCapture({
   tile,
   playerId,
@@ -51,10 +71,7 @@ export function CameraCapture({
       setError(null)
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: facing } },
-          audio: false,
-        })
+        const stream = await openCameraStream(facing)
 
         streamRef.current = stream
 
