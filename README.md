@@ -42,8 +42,10 @@ Edit `.env`:
 
 ```
 VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 ```
+
+You can use either `VITE_SUPABASE_PUBLISHABLE_KEY` (new Supabase keys) or `VITE_SUPABASE_ANON_KEY` (legacy anon key). Both names work.
 
 ### 5. Run locally
 
@@ -57,10 +59,10 @@ Open the URL shown (usually `http://localhost:5173`). Camera access works on `lo
 
 1. Push this repo to GitHub
 2. Import the project in [Vercel](https://vercel.com)
-3. Add environment variables:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-4. Deploy
+3. Add environment variables (names must match exactly — include the `VITE_` prefix):
+   - `VITE_SUPABASE_URL` — your project URL
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` **or** `VITE_SUPABASE_ANON_KEY`
+4. **Redeploy** after saving env vars. Vite bakes these into the build at deploy time, so adding vars alone is not enough — trigger a new deployment.
 
 **Important:** Camera access on phones requires HTTPS. Vercel provides this automatically on your production URL.
 
