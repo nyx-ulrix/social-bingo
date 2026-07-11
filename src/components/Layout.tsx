@@ -30,9 +30,6 @@ export function Layout() {
             <NavLink to="/winners" className={navLinkClass}>
               Winners
             </NavLink>
-            <NavLink to="/settings" className={navLinkClass}>
-              Settings
-            </NavLink>
             <button
               type="button"
               onClick={() => signOut()}
