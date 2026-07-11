@@ -128,6 +128,10 @@ export function BingoGrid({ player, onSignOut, onSessionInvalid }: BingoGridProp
         })}
       </div>
 
+      <p className="bingo-hint">
+        Unhappy with the photo? Try tapping on the cell to retake the photo.
+      </p>
+
       {hasWon && !winDismissed && primaryWinningLine.length > 0 ? (
         <WinOverlay
           playerName={player.display_name}
