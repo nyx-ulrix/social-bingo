@@ -30,7 +30,7 @@ export function CameraCapture({
   const [state, setState] = useState<CaptureState>('preview')
   const [error, setError] = useState<string | null>(null)
   const [useFallback, setUseFallback] = useState(false)
-  const [facingMode, setFacingMode] = useState<FacingMode>('environment')
+  const [facingMode, setFacingMode] = useState<FacingMode>('user')
   const [cameraReady, setCameraReady] = useState(false)
 
   const stopStream = useCallback(() => {
