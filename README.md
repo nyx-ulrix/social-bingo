@@ -13,7 +13,7 @@ A mobile-first React app for photo-verified social bingo. Players see a 5×5 gri
 
 ## Admin dashboard
 
-See [`docs/dashboard-brief.md`](docs/dashboard-brief.md) for a full brief on building a scoreboard + photo gallery dashboard.
+See [`docs/dashboard-brief.md`](docs/dashboard-brief.md) for the full copy-paste brief to build the scoreboard + photo gallery dashboard.
 
 ## Setup
 
@@ -37,6 +37,7 @@ supabase/migrations/001_initial.sql
 supabase/migrations/002_allow_retake.sql   # skip if already included in 001
 supabase/migrations/003_players.sql
 supabase/migrations/004_suballiance_number.sql
+supabase/migrations/005_normalize_suballiance_numbers.sql
 ```
 
 This creates tables, storage bucket, RLS policies, 25 seeded prompts, per-player support, and a `player_scores` view for the dashboard.

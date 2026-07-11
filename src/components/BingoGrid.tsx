@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useBingoTiles } from '../hooks/useBingoTiles'
 import { useSubmissions } from '../hooks/useSubmissions'
+import { findWinningLines, getWinningPositions } from '../lib/bingoWin'
 import { isSupabaseConfigured } from '../lib/supabase'
 import type { CachedPlayer } from '../lib/playerStorage'
 import type { BingoTile as BingoTileType } from '../types/database'
 import { BingoTile } from './BingoTile'
 import { CameraCapture } from './CameraCapture'
+import { WinOverlay } from './WinOverlay'
 
 type BingoGridProps = {
   player: CachedPlayer
@@ -25,6 +27,30 @@ export function BingoGrid({ player, onSignOut }: BingoGridProps) {
   } = useSubmissions(player.id)
 
   const [selectedTile, setSelectedTile] = useState<BingoTileType | null>(null)
+  const [winDismissed, setWinDismissed] = useState(false)
+
+  const completedPositions = useMemo(() => {
+    const positions = new Set<number>()
+    for (const tile of tiles) {
+      if (completedTileIds.has(tile.id)) {
+        positions.add(tile.position)
+      }
+    }
+    return positions
+  }, [tiles, completedTileIds])
+
+  const winningLines = useMemo(
+    () => findWinningLines(completedPositions),
+    [completedPositions],
+  )
+
+  const winningPositions = useMemo(
+    () => getWinningPositions(winningLines),
+    [winningLines],
+  )
+
+  const hasWon = winningLines.length > 0
+  const primaryWinningLine = winningLines[0] ?? []
 
   if (!isSupabaseConfigured) {
     return (
@@ -71,8 +97,8 @@ export function BingoGrid({ player, onSignOut }: BingoGridProps) {
           <span className="player-bar__name">
             #{player.suballiance_number} · {player.display_name}
           </span>
-          <span className="player-bar__score">
-            {submissions.length}/25
+          <span className={`player-bar__score${hasWon ? ' player-bar__score--winner' : ''}`}>
+            {hasWon ? 'Winner!' : `${submissions.length}/25`}
           </span>
         </div>
         <button type="button" className="player-bar__switch" onClick={onSignOut}>
@@ -93,12 +119,21 @@ export function BingoGrid({ player, onSignOut }: BingoGridProps) {
               key={tile.id}
               tile={tile}
               completed={completed}
+              isWinning={winningPositions.has(tile.position)}
               photoUrl={photoUrl}
               onSelect={setSelectedTile}
             />
           )
         })}
       </div>
+
+      {hasWon && !winDismissed && primaryWinningLine.length > 0 ? (
+        <WinOverlay
+          playerName={player.display_name}
+          winningLine={primaryWinningLine}
+          onDismiss={() => setWinDismissed(true)}
+        />
+      ) : null}
 
       {selectedTile ? (
         <CameraCapture

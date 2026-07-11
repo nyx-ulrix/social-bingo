@@ -1,15 +1,33 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase, isSupabaseConfigured } from '../lib/supabase'
+import { findPlayerBySuballianceNumber, toCachedSuballianceNumber } from '../lib/findPlayer'
+import { displayNamesMatch, normalizeDisplayName } from '../lib/normalizeDisplayName'
 import {
   clearCachedPlayer,
   getCachedPlayer,
   setCachedPlayer,
   type CachedPlayer,
 } from '../lib/playerStorage'
+import {
+  isValidSuballianceNumber,
+  normalizeSuballianceNumber,
+} from '../lib/suballianceNumber'
+import { supabase, isSupabaseConfigured } from '../lib/supabase'
 
 export type PlayerRegistration = {
   displayName: string
   suballianceNumber: string
+}
+
+function toCachedPlayer(
+  id: string,
+  display_name: string,
+  suballiance_number: string,
+): CachedPlayer {
+  return {
+    id,
+    display_name: normalizeDisplayName(display_name),
+    suballiance_number: toCachedSuballianceNumber(suballiance_number),
+  }
 }
 
 export function usePlayer() {
@@ -24,10 +42,10 @@ export function usePlayer() {
   }, [])
 
   const register = useCallback(async ({ displayName, suballianceNumber }: PlayerRegistration) => {
-    const trimmedName = displayName.trim()
+    const normalizedName = normalizeDisplayName(displayName)
     const trimmedNumber = suballianceNumber.trim()
 
-    if (!trimmedName) {
+    if (!normalizedName) {
       setError('Please enter your name.')
       return false
     }
@@ -37,10 +55,12 @@ export function usePlayer() {
       return false
     }
 
-    if (!/^\d+$/.test(trimmedNumber)) {
+    if (!isValidSuballianceNumber(trimmedNumber)) {
       setError('Suballiance number must contain digits only.')
       return false
     }
+
+    const normalizedNumber = normalizeSuballianceNumber(trimmedNumber)
 
     if (!isSupabaseConfigured) {
       setError('Supabase is not configured.')
@@ -50,33 +70,20 @@ export function usePlayer() {
     setRegistering(true)
     setError(null)
 
-    const { data: existing, error: lookupError } = await supabase
-      .from('players')
-      .select('id, display_name, suballiance_number')
-      .eq('suballiance_number', trimmedNumber)
-      .maybeSingle()
-
-    if (lookupError) {
-      setRegistering(false)
-      setError(lookupError.message)
-      return false
-    }
+    const existing = await findPlayerBySuballianceNumber(trimmedNumber)
 
     if (existing) {
-      const nameMatches =
-        existing.display_name.trim().toLowerCase() === trimmedName.toLowerCase()
-
-      if (!nameMatches) {
+      if (!displayNamesMatch(existing.display_name, normalizedName)) {
         setRegistering(false)
         setError('This suballiance number is registered under a different name.')
         return false
       }
 
-      const cached = {
-        id: existing.id,
-        display_name: existing.display_name,
-        suballiance_number: existing.suballiance_number,
-      }
+      const cached = toCachedPlayer(
+        existing.id,
+        existing.display_name,
+        existing.suballiance_number,
+      )
       setCachedPlayer(cached)
       setPlayer(cached)
       setRegistering(false)
@@ -86,28 +93,39 @@ export function usePlayer() {
     const { data, error: insertError } = await supabase
       .from('players')
       .insert({
-        display_name: trimmedName,
-        suballiance_number: trimmedNumber,
+        display_name: normalizedName,
+        suballiance_number: normalizedNumber,
       })
       .select('id, display_name, suballiance_number')
       .single()
 
+    if (insertError?.code === '23505') {
+      const duplicate = await findPlayerBySuballianceNumber(trimmedNumber)
+      if (duplicate && displayNamesMatch(duplicate.display_name, normalizedName)) {
+        const cached = toCachedPlayer(
+          duplicate.id,
+          duplicate.display_name,
+          duplicate.suballiance_number,
+        )
+        setCachedPlayer(cached)
+        setPlayer(cached)
+        setRegistering(false)
+        return true
+      }
+
+      setRegistering(false)
+      setError('This suballiance number is already registered under a different name.')
+      return false
+    }
+
     setRegistering(false)
 
     if (insertError || !data) {
-      if (insertError?.code === '23505') {
-        setError('This suballiance number is already registered.')
-        return false
-      }
       setError(insertError?.message ?? 'Could not create player.')
       return false
     }
 
-    const cached = {
-      id: data.id,
-      display_name: data.display_name,
-      suballiance_number: data.suballiance_number,
-    }
+    const cached = toCachedPlayer(data.id, data.display_name, data.suballiance_number)
     setCachedPlayer(cached)
     setPlayer(cached)
     return true

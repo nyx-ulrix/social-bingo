@@ -13,6 +13,7 @@ type CameraCaptureProps = {
 }
 
 type CaptureState = 'preview' | 'uploading' | 'error'
+type FacingMode = 'environment' | 'user'
 
 export function CameraCapture({
   tile,
@@ -29,31 +30,31 @@ export function CameraCapture({
   const [state, setState] = useState<CaptureState>('preview')
   const [error, setError] = useState<string | null>(null)
   const [useFallback, setUseFallback] = useState(false)
+  const [facingMode, setFacingMode] = useState<FacingMode>('environment')
+  const [cameraReady, setCameraReady] = useState(false)
 
   const stopStream = useCallback(() => {
     streamRef.current?.getTracks().forEach((track) => track.stop())
     streamRef.current = null
+    setCameraReady(false)
   }, [])
 
-  useEffect(() => {
-    let cancelled = false
-
-    async function startCamera() {
+  const startCamera = useCallback(
+    async (facing: FacingMode) => {
       if (!navigator.mediaDevices?.getUserMedia) {
         setUseFallback(true)
         return
       }
 
+      stopStream()
+      setState('preview')
+      setError(null)
+
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
+          video: { facingMode: { ideal: facing } },
           audio: false,
         })
-
-        if (cancelled) {
-          stream.getTracks().forEach((track) => track.stop())
-          return
-        }
 
         streamRef.current = stream
 
@@ -61,19 +62,29 @@ export function CameraCapture({
           videoRef.current.srcObject = stream
           await videoRef.current.play()
         }
+
+        setUseFallback(false)
+        setCameraReady(true)
       } catch {
         setUseFallback(true)
+        setCameraReady(false)
         setError('Camera unavailable. Use the button below to take a photo.')
       }
-    }
+    },
+    [stopStream],
+  )
 
-    startCamera()
+  useEffect(() => {
+    startCamera(facingMode)
 
     return () => {
-      cancelled = true
       stopStream()
     }
-  }, [stopStream])
+  }, [facingMode, startCamera, stopStream])
+
+  const toggleCamera = () => {
+    setFacingMode((current) => (current === 'environment' ? 'user' : 'environment'))
+  }
 
   const uploadPhoto = async (blob: Blob) => {
     if (blob.size > MAX_FILE_SIZE) {
@@ -215,26 +226,45 @@ export function CameraCapture({
               ref={fileInputRef}
               type="file"
               accept="image/*"
-              capture="environment"
+              capture={facingMode === 'user' ? 'user' : 'environment'}
               className="camera-overlay__file-input"
               onChange={handleFileChange}
             />
             <button
               type="button"
               className="camera-overlay__capture"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => {
+                if (fileInputRef.current) {
+                  fileInputRef.current.capture = facingMode === 'user' ? 'user' : 'environment'
+                  fileInputRef.current.click()
+                }
+              }}
             >
               Open Camera
             </button>
+            <button
+              type="button"
+              className="camera-overlay__flip"
+              onClick={toggleCamera}
+            >
+              {facingMode === 'environment' ? 'Front camera' : 'Back camera'}
+            </button>
           </div>
         ) : (
-          <video
-            ref={videoRef}
-            className="camera-overlay__video"
-            playsInline
-            muted
-            autoPlay
-          />
+          <>
+            <video
+              ref={videoRef}
+              className={`camera-overlay__video${facingMode === 'user' ? ' camera-overlay__video--mirrored' : ''}`}
+              playsInline
+              muted
+              autoPlay
+            />
+            {!cameraReady ? (
+              <div className="camera-overlay__status camera-overlay__status--overlay">
+                <div className="spinner" aria-hidden="true" />
+              </div>
+            ) : null}
+          </>
         )}
       </div>
 
@@ -243,13 +273,24 @@ export function CameraCapture({
           {state === 'error' && error ? (
             <p className="camera-overlay__error">{error}</p>
           ) : null}
-          <button
-            type="button"
-            className="camera-overlay__capture"
-            onClick={handleCapture}
-          >
-            {existingSubmission ? 'Retake' : 'Capture'}
-          </button>
+          <div className="camera-overlay__actions">
+            <button
+              type="button"
+              className="camera-overlay__flip"
+              onClick={toggleCamera}
+              aria-label={facingMode === 'environment' ? 'Switch to front camera' : 'Switch to back camera'}
+            >
+              ↻ {facingMode === 'environment' ? 'Front' : 'Back'}
+            </button>
+            <button
+              type="button"
+              className="camera-overlay__capture"
+              onClick={handleCapture}
+              disabled={!cameraReady}
+            >
+              {existingSubmission ? 'Retake' : 'Capture'}
+            </button>
+          </div>
         </div>
       ) : null}
 

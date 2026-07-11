@@ -42,7 +42,7 @@ export function PlayerNamePrompt({ onSubmit, registering, error }: PlayerNamePro
             className="player-prompt__input"
             type="text"
             name="suballianceNumber"
-            placeholder="Suballiance number"
+            placeholder="Suballiance number (e.g. 1 or 01)"
             inputMode="numeric"
             pattern="[0-9]*"
             maxLength={20}
