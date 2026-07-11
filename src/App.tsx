@@ -16,7 +16,7 @@ function App() {
 
   if (!player) {
     return (
-      <div className="app">
+      <div className="app app--login">
         <PlayerNamePrompt
           onSubmit={register}
           registering={registering}

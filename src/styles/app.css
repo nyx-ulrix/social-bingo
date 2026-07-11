@@ -1,7 +1,7 @@
 :root {
-  --color-primary: #b069db;
-  --color-primary-soft: rgba(176, 105, 219, 0.15);
-  --color-primary-muted: rgba(176, 105, 219, 0.55);
+  --color-primary: #3d295a;
+  --color-primary-soft: rgba(61, 41, 90, 0.15);
+  --color-primary-muted: rgba(61, 41, 90, 0.55);
   --color-white: #ffffff;
 }
 
@@ -313,7 +313,7 @@ body {
   position: absolute;
   inset: 0;
   justify-content: center;
-  background: rgba(176, 105, 219, 0.35);
+  background: rgba(61, 41, 90, 0.35);
 }
 
 .camera-overlay__error {
@@ -344,6 +344,11 @@ body {
   }
 }
 
+.app--login {
+  background: #3d295a;
+  color: #ffffff;
+}
+
 .player-prompt {
   flex: 1;
   display: flex;
@@ -360,6 +365,25 @@ body {
   border-radius: 16px;
   padding: 2rem 1.5rem;
   text-align: center;
+}
+
+.app-logo {
+  display: block;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.app-logo--login {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 1rem;
+}
+
+.app-logo--header {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  flex-shrink: 0;
 }
 
 .player-prompt__title {
@@ -423,6 +447,41 @@ body {
   font-weight: 600;
 }
 
+.app--login .player-prompt__card {
+  background: transparent;
+  border: none;
+  padding: 2rem 1.5rem;
+}
+
+.app--login .player-prompt__title,
+.app--login .player-prompt__subtitle,
+.app--login .player-prompt__error {
+  color: #ffffff;
+}
+
+.app--login .player-prompt__subtitle {
+  opacity: 0.85;
+}
+
+.app--login .player-prompt__input {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.app--login .player-prompt__input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.app--login .player-prompt__input:focus {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+.app--login .player-prompt__submit {
+  background: #ffffff;
+  color: #3d295a;
+}
+
 .player-bar {
   display: flex;
   align-items: center;
@@ -431,6 +490,13 @@ body {
   padding: 0.5rem 0.75rem;
   background: var(--color-primary);
   border-bottom: 2px solid var(--color-primary);
+}
+
+.player-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
 }
 
 .player-bar__info {
@@ -480,7 +546,7 @@ body {
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
   background: var(--color-primary-soft);
-  border-bottom: 1px solid rgba(176, 105, 219, 0.25);
+  border-bottom: 1px solid rgba(61, 41, 90, 0.25);
 }
 
 .leaderboard-bar__item {
@@ -512,7 +578,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 1.5rem;
-  background: rgba(176, 105, 219, 0.85);
+  background: rgba(61, 41, 90, 0.85);
 }
 
 .win-overlay__card {

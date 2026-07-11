@@ -1,4 +1,5 @@
 import type { PlayerRegistration } from '../hooks/usePlayer'
+import { AppLogo } from './AppLogo'
 
 type PlayerNamePromptProps = {
   onSubmit: (registration: PlayerRegistration) => Promise<boolean>
@@ -10,6 +11,7 @@ export function PlayerNamePrompt({ onSubmit, registering, error }: PlayerNamePro
   return (
     <div className="player-prompt">
       <div className="player-prompt__card">
+        <AppLogo variant="login" />
         <h1 className="player-prompt__title">Cirrus Bingo</h1>
         <p className="player-prompt__subtitle">
           Enter your name and suballiance number to continue
