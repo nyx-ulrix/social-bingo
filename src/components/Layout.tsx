@@ -15,9 +15,16 @@ export function Layout() {
     <div className="min-h-screen bg-white text-brand-dark">
       <header className="border-b border-brand-muted bg-brand text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-          <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-white/80">Live event</p>
-            <h1 className="text-xl font-semibold">Social Bingo Dashboard</h1>
+          <div className="flex items-center gap-3">
+            <img
+              src="/app-icon.jpg"
+              alt="Social Bingo"
+              className="h-10 w-10 rounded-lg object-cover"
+            />
+            <div>
+              <p className="text-xs uppercase tracking-[0.2em] text-white/80">Live event</p>
+              <h1 className="text-xl font-semibold">Social Bingo Dashboard</h1>
+            </div>
           </div>
 
           <nav className="flex flex-wrap items-center gap-2">
