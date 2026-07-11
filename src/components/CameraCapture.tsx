@@ -6,6 +6,7 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024
 
 type CameraCaptureProps = {
   tile: BingoTile
+  playerId: string
   existingSubmission: Submission | null
   onClose: () => void
   onSuccess: () => void
@@ -13,7 +14,13 @@ type CameraCaptureProps = {
 
 type CaptureState = 'preview' | 'uploading' | 'error'
 
-export function CameraCapture({ tile, existingSubmission, onClose, onSuccess }: CameraCaptureProps) {
+export function CameraCapture({
+  tile,
+  playerId,
+  existingSubmission,
+  onClose,
+  onSuccess,
+}: CameraCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -78,7 +85,7 @@ export function CameraCapture({ tile, existingSubmission, onClose, onSuccess }: 
     setState('uploading')
     setError(null)
 
-    const storagePath = `${tile.id}/${Date.now()}.jpg`
+    const storagePath = `${playerId}/${tile.id}/${Date.now()}.jpg`
     const oldStoragePath = existingSubmission?.storage_path
 
     const { error: uploadError } = await supabase.storage
@@ -116,6 +123,7 @@ export function CameraCapture({ tile, existingSubmission, onClose, onSuccess }: 
     } else {
       const { error: insertError } = await supabase.from('submissions').insert({
         tile_id: tile.id,
+        player_id: playerId,
         storage_path: storagePath,
       })
 

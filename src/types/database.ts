@@ -1,3 +1,10 @@
+export type Player = {
+  id: string
+  display_name: string
+  suballiance_number: string
+  created_at: string
+}
+
 export type BingoTile = {
   id: string
   position: number
@@ -9,13 +16,39 @@ export type BingoTile = {
 export type Submission = {
   id: string
   tile_id: string
+  player_id: string
   storage_path: string
   captured_at: string
+}
+
+export type PlayerScore = {
+  player_id: string
+  display_name: string
+  suballiance_number: string
+  joined_at: string
+  tiles_completed: number
+  last_submission_at: string | null
 }
 
 export type Database = {
   public: {
     Tables: {
+      players: {
+        Row: Player
+        Insert: {
+          id?: string
+          display_name: string
+          suballiance_number: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          display_name?: string
+          suballiance_number?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       bingo_tiles: {
         Row: BingoTile
         Insert: {
@@ -39,12 +72,14 @@ export type Database = {
         Insert: {
           id?: string
           tile_id: string
+          player_id: string
           storage_path: string
           captured_at?: string
         }
         Update: {
           id?: string
           tile_id?: string
+          player_id?: string
           storage_path?: string
           captured_at?: string
         }
@@ -56,10 +91,22 @@ export type Database = {
             referencedRelation: 'bingo_tiles'
             referencedColumns: ['id']
           },
+          {
+            foreignKeyName: 'submissions_player_id_fkey'
+            columns: ['player_id']
+            isOneToOne: false
+            referencedRelation: 'players'
+            referencedColumns: ['id']
+          },
         ]
       }
     }
-    Views: Record<string, never>
+    Views: {
+      player_scores: {
+        Row: PlayerScore
+        Relationships: []
+      }
+    }
     Functions: Record<string, never>
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>

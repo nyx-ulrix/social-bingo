@@ -276,6 +276,121 @@ body {
   }
 }
 
+.player-prompt {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.player-prompt__card {
+  width: 100%;
+  max-width: 360px;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.player-prompt__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.75rem;
+}
+
+.player-prompt__subtitle {
+  margin: 0 0 1.5rem;
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+.player-prompt__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.player-prompt__input {
+  min-height: 48px;
+  border: 2px solid #334155;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 1rem;
+  padding: 0 1rem;
+}
+
+.player-prompt__input:focus {
+  outline: none;
+  border-color: #22c55e;
+}
+
+.player-prompt__submit {
+  min-height: 48px;
+  border: none;
+  border-radius: 10px;
+  background: #22c55e;
+  color: #052e16;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.player-prompt__submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.player-prompt__error {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 0.85rem;
+}
+
+.player-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+}
+
+.player-bar__info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.player-bar__name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-bar__score {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  color: #4ade80;
+  font-weight: 600;
+}
+
+.player-bar__switch {
+  flex-shrink: 0;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.75rem;
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+}
+
 @media (min-width: 480px) {
   .bingo-grid {
     gap: 6px;

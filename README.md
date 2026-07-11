@@ -5,9 +5,15 @@ A mobile-first React app for photo-verified social bingo. Players see a 5×5 gri
 ## Features
 
 - Full-screen 5×5 bingo grid (mobile-optimized)
+- Name entry on first visit — each device is a separate player (stored in localStorage)
 - Tap tile → camera capture → upload to Supabase Storage
-- Shared board: completed tiles update for everyone
-- Realtime updates when new photos are submitted
+- Per-player progress — your board is independent from other devices
+- Retake photos — replaces your previous photo for that tile
+- Realtime updates for your own submissions
+
+## Admin dashboard
+
+See [`docs/dashboard-brief.md`](docs/dashboard-brief.md) for a full brief on building a scoreboard + photo gallery dashboard.
 
 ## Setup
 
@@ -24,13 +30,16 @@ npm install
 
 ### 3. Run the database migration
 
-In the Supabase **SQL Editor**, paste and run the contents of:
+In the Supabase **SQL Editor**, run each migration in order:
 
 ```
 supabase/migrations/001_initial.sql
+supabase/migrations/002_allow_retake.sql   # skip if already included in 001
+supabase/migrations/003_players.sql
+supabase/migrations/004_suballiance_number.sql
 ```
 
-This creates the `bingo_tiles` and `submissions` tables, storage bucket, RLS policies, and seeds 25 networking prompts.
+This creates tables, storage bucket, RLS policies, 25 seeded prompts, per-player support, and a `player_scores` view for the dashboard.
 
 ### 4. Configure environment variables
 

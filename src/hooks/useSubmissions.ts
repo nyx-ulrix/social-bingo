@@ -2,13 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase, isSupabaseConfigured } from '../lib/supabase'
 import type { Submission } from '../types/database'
 
-export function useSubmissions() {
+export function useSubmissions(playerId: string | null) {
   const [submissions, setSubmissions] = useState<Submission[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const fetchSubmissions = useCallback(async () => {
-    if (!isSupabaseConfigured) {
+    if (!isSupabaseConfigured || !playerId) {
+      setSubmissions([])
       setLoading(false)
       return
     }
@@ -19,6 +20,7 @@ export function useSubmissions() {
     const { data, error: fetchError } = await supabase
       .from('submissions')
       .select('*')
+      .eq('player_id', playerId)
       .order('captured_at', { ascending: false })
 
     if (fetchError) {
@@ -29,10 +31,10 @@ export function useSubmissions() {
     }
 
     setLoading(false)
-  }, [])
+  }, [playerId])
 
   useEffect(() => {
-    if (!isSupabaseConfigured) {
+    if (!isSupabaseConfigured || !playerId) {
       setLoading(false)
       return
     }
@@ -40,10 +42,15 @@ export function useSubmissions() {
     fetchSubmissions()
 
     const channel = supabase
-      .channel('submissions-changes')
+      .channel(`submissions-${playerId}`)
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'submissions' },
+        {
+          event: '*',
+          schema: 'public',
+          table: 'submissions',
+          filter: `player_id=eq.${playerId}`,
+        },
         () => {
           fetchSubmissions()
         },
@@ -53,7 +60,7 @@ export function useSubmissions() {
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [fetchSubmissions])
+  }, [fetchSubmissions, playerId])
 
   const completedTileIds = new Set(submissions.map((s) => s.tile_id))
 
