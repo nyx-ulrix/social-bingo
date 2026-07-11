@@ -5,6 +5,7 @@ import { useSubmissions } from '../hooks/useSubmissions'
 import { findWinningLines, getWinningPositions } from '../lib/bingoWin'
 import { isSupabaseConfigured } from '../lib/supabase'
 import type { CachedPlayer } from '../lib/playerStorage'
+import { formatDisplayName } from '../lib/normalizeDisplayName'
 import { getOrCreateDisplayTiles, type DisplayTile } from '../lib/tileShuffle'
 import { AppLogo } from './AppLogo'
 import { BingoTile } from './BingoTile'
@@ -108,7 +109,7 @@ export function BingoGrid({ player, onSignOut, onSessionInvalid }: BingoGridProp
           <AppLogo variant="header" />
           <div className="player-bar__info">
             <span className="player-bar__name">
-              #{player.suballiance_number} · {player.display_name}
+              #{player.suballiance_number} · {formatDisplayName(player.display_name)}
             </span>
             <span className={`player-bar__score${hasWon ? ' player-bar__score--winner' : ''}`}>
               {hasWon ? 'Winner!' : `${submissions.length}/25`}
@@ -153,7 +154,7 @@ export function BingoGrid({ player, onSignOut, onSessionInvalid }: BingoGridProp
 
       {hasWon && !winDismissed && primaryWinningLine.length > 0 ? (
         <WinOverlay
-          playerName={player.display_name}
+          playerName={formatDisplayName(player.display_name)}
           winningLine={primaryWinningLine}
           onDismiss={() => setWinDismissed(true)}
         />
