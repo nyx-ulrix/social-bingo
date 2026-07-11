@@ -50,6 +50,39 @@ export function usePlayer() {
     setRegistering(true)
     setError(null)
 
+    const { data: existing, error: lookupError } = await supabase
+      .from('players')
+      .select('id, display_name, suballiance_number')
+      .eq('suballiance_number', trimmedNumber)
+      .maybeSingle()
+
+    if (lookupError) {
+      setRegistering(false)
+      setError(lookupError.message)
+      return false
+    }
+
+    if (existing) {
+      const nameMatches =
+        existing.display_name.trim().toLowerCase() === trimmedName.toLowerCase()
+
+      if (!nameMatches) {
+        setRegistering(false)
+        setError('This suballiance number is registered under a different name.')
+        return false
+      }
+
+      const cached = {
+        id: existing.id,
+        display_name: existing.display_name,
+        suballiance_number: existing.suballiance_number,
+      }
+      setCachedPlayer(cached)
+      setPlayer(cached)
+      setRegistering(false)
+      return true
+    }
+
     const { data, error: insertError } = await supabase
       .from('players')
       .insert({

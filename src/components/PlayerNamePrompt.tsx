@@ -11,7 +11,9 @@ export function PlayerNamePrompt({ onSubmit, registering, error }: PlayerNamePro
     <div className="player-prompt">
       <div className="player-prompt__card">
         <h1 className="player-prompt__title">Social Bingo</h1>
-        <p className="player-prompt__subtitle">Enter your details to start playing</p>
+        <p className="player-prompt__subtitle">
+          Enter your name and suballiance number to continue
+        </p>
         <form
           className="player-prompt__form"
           onSubmit={async (event) => {
@@ -49,7 +51,7 @@ export function PlayerNamePrompt({ onSubmit, registering, error }: PlayerNamePro
           />
           {error ? <p className="player-prompt__error">{error}</p> : null}
           <button className="player-prompt__submit" type="submit" disabled={registering}>
-            {registering ? 'Starting…' : 'Start'}
+            {registering ? 'Loading…' : 'Continue'}
           </button>
         </form>
       </div>
