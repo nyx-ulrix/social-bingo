@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { findPlayerById, findPlayerBySuballianceNumber, toCachedSuballianceNumber } from '../lib/findPlayer'
-import { displayNamesMatch, normalizeDisplayName } from '../lib/normalizeDisplayName'
+import { findPlayerById, findPlayerByIdentity, toCachedSuballianceNumber } from '../lib/findPlayer'
+import { normalizeDisplayName } from '../lib/normalizeDisplayName'
 import {
   clearCachedPlayer,
   getCachedPlayer,
@@ -108,15 +108,9 @@ export function usePlayer() {
     setRegistering(true)
     setError(null)
 
-    const existing = await findPlayerBySuballianceNumber(trimmedNumber)
+    const existing = await findPlayerByIdentity(displayName, trimmedNumber)
 
     if (existing) {
-      if (!displayNamesMatch(existing.display_name, normalizedName)) {
-        setRegistering(false)
-        setError('This suballiance number is registered under a different name.')
-        return false
-      }
-
       const cached = toCachedPlayer(
         existing.id,
         existing.display_name,
@@ -138,8 +132,8 @@ export function usePlayer() {
       .single()
 
     if (insertError?.code === '23505') {
-      const duplicate = await findPlayerBySuballianceNumber(trimmedNumber)
-      if (duplicate && displayNamesMatch(duplicate.display_name, normalizedName)) {
+      const duplicate = await findPlayerByIdentity(displayName, trimmedNumber)
+      if (duplicate) {
         const cached = toCachedPlayer(
           duplicate.id,
           duplicate.display_name,
@@ -150,10 +144,6 @@ export function usePlayer() {
         setRegistering(false)
         return true
       }
-
-      setRegistering(false)
-      setError('This suballiance number is already registered under a different name.')
-      return false
     }
 
     setRegistering(false)

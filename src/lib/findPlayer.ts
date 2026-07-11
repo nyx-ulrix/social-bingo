@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import type { Player } from '../types/database'
+import { normalizeDisplayName } from './normalizeDisplayName'
 import { isValidSuballianceNumber, normalizeSuballianceNumber } from './suballianceNumber'
 
 type PlayerLookup = Pick<Player, 'id' | 'display_name' | 'suballiance_number'>
@@ -17,22 +18,25 @@ export async function findPlayerById(id: string): Promise<PlayerLookup | null> {
 }
 
 /**
- * Find a player by suballiance number, treating 01/001/1 as the same group.
- * Matching is done on the website — no database function required.
+ * Find a player by name + suballiance number.
+ * Multiple people can share a suballiance; each name gets its own board.
  */
-export async function findPlayerBySuballianceNumber(
+export async function findPlayerByIdentity(
+  displayName: string,
   rawNumber: string,
 ): Promise<PlayerLookup | null> {
-  const normalized = normalizeSuballianceNumber(rawNumber)
-  const trimmed = rawNumber.trim()
+  const normalizedName = normalizeDisplayName(displayName)
+  const normalizedNumber = normalizeSuballianceNumber(rawNumber)
+  const trimmedNumber = rawNumber.trim()
 
-  const exactCandidates = new Set([normalized])
-  if (trimmed !== normalized) exactCandidates.add(trimmed)
+  const numberCandidates = new Set([normalizedNumber])
+  if (trimmedNumber !== normalizedNumber) numberCandidates.add(trimmedNumber)
 
-  for (const candidate of exactCandidates) {
+  for (const candidate of numberCandidates) {
     const { data } = await supabase
       .from('players')
       .select('id, display_name, suballiance_number')
+      .eq('display_name', normalizedName)
       .eq('suballiance_number', candidate)
       .maybeSingle()
 
@@ -42,6 +46,7 @@ export async function findPlayerBySuballianceNumber(
   const { data: players, error } = await supabase
     .from('players')
     .select('id, display_name, suballiance_number')
+    .eq('display_name', normalizedName)
 
   if (error || !players) return null
 
@@ -49,7 +54,7 @@ export async function findPlayerBySuballianceNumber(
     players.find(
       (player) =>
         isValidSuballianceNumber(player.suballiance_number) &&
-        normalizeSuballianceNumber(player.suballiance_number) === normalized,
+        normalizeSuballianceNumber(player.suballiance_number) === normalizedNumber,
     ) ?? null
   )
 }
