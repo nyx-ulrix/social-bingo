@@ -1,6 +1,7 @@
 import JSZip from 'jszip'
 import { getPhotoUrl, isSupabaseConfigured, supabase } from './supabase'
-import { sanitizeFilename } from './groups'
+import { buildDownloadPhotoFilename } from './groups'
+import { formatDisplayNameForUi } from './format'
 import { suballianceNumbersMatch } from './suballianceNumber'
 import type { GallerySubmission } from '../types/database'
 
@@ -66,14 +67,16 @@ export async function downloadGroupPhotos(
     }
 
     const blob = await response.blob()
-    const playerName = sanitizeFilename(submission.players?.display_name ?? 'player')
-    const tilePosition = submission.bingo_tiles?.position ?? index + 1
-    let filename = `${playerName}_tile-${tilePosition}.jpg`
-
-    if (usedNames.has(filename)) {
-      filename = `${playerName}_tile-${tilePosition}_${submission.id.slice(0, 8)}.jpg`
-    }
-    usedNames.add(filename)
+    const playerName = formatDisplayNameForUi(submission.players?.display_name ?? 'player')
+    const prompt =
+      submission.bingo_tiles?.prompt_text ??
+      `Tile ${submission.bingo_tiles?.position ?? index + 1}`
+    const filename = buildDownloadPhotoFilename(
+      playerName,
+      prompt,
+      submission.id,
+      usedNames,
+    )
 
     folder.file(filename, blob)
     onProgress?.(index + 1, submissions.length)
