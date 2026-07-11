@@ -3,12 +3,11 @@ import { DownloadGroupButton } from '../components/DownloadGroupButton'
 import { useScoreboard } from '../hooks/useScoreboard'
 import { ScoreboardRow } from '../components/ScoreboardRow'
 import { sortGroupNumbers, suballianceNumbersMatch } from '../lib/groups'
-import { sortScoreboardRows, type ScoreboardSort } from '../lib/scoreboardSort'
+import { sortScoreboardRows } from '../lib/scoreboardSort'
 
 export function ScoreboardPage() {
   const { scores, loading, error, refresh } = useScoreboard()
   const [groupNumber, setGroupNumber] = useState('')
-  const [sortMode, setSortMode] = useState<ScoreboardSort>('default')
 
   const groupNumbers = useMemo(
     () => sortGroupNumbers(scores.map((score) => score.suballiance_number)),
@@ -20,8 +19,8 @@ export function ScoreboardPage() {
       ? scores.filter((score) => suballianceNumbersMatch(score.suballiance_number, groupNumber))
       : scores
 
-    return sortScoreboardRows(rows, sortMode)
-  }, [scores, groupNumber, sortMode])
+    return sortScoreboardRows(rows)
+  }, [scores, groupNumber])
 
   const winnerCount = useMemo(() => scores.filter((score) => score.hasWon).length, [scores])
 
@@ -31,7 +30,7 @@ export function ScoreboardPage() {
         <div>
           <h2 className="text-2xl font-semibold text-brand-dark">Scoreboard</h2>
           <p className="mt-1 text-sm text-brand-dark/70">
-            Winners rank by who finished a line first; everyone else ranks by tiles completed.
+            Ranked by win time, then tiles completed.
             {winnerCount > 0 ? ` ${winnerCount} winner${winnerCount === 1 ? '' : 's'} so far.` : ''}
           </p>
         </div>
@@ -44,8 +43,8 @@ export function ScoreboardPage() {
         </button>
       </div>
 
-      <div className="grid gap-4 rounded-xl border border-brand-muted bg-brand-soft/40 p-4 md:grid-cols-2">
-        <label className="space-y-2 text-sm">
+      <div className="rounded-xl border border-brand-muted bg-brand-soft/40 p-4">
+        <label className="block max-w-xs space-y-2 text-sm">
           <span className="text-brand-dark/70">Group #</span>
           <select
             value={groupNumber}
@@ -58,18 +57,6 @@ export function ScoreboardPage() {
                 Group {number}
               </option>
             ))}
-          </select>
-        </label>
-
-        <label className="space-y-2 text-sm">
-          <span className="text-brand-dark/70">Sort by</span>
-          <select
-            value={sortMode}
-            onChange={(event) => setSortMode(event.target.value as ScoreboardSort)}
-            className="w-full rounded-lg border border-brand-muted bg-white px-3 py-2 text-brand-dark"
-          >
-            <option value="default">Win time, then score</option>
-            <option value="group">Group number, then win time</option>
           </select>
         </label>
       </div>
