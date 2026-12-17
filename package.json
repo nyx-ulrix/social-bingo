@@ -5,9 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:dashboard": "npm run dev --prefix dashboard",
     "build": "tsc -b && vite build",
+    "build:dashboard": "npm install --prefix dashboard --no-audit --no-fund && npm run build --prefix dashboard -- --outDir ../dist/dashboard --emptyOutDir",
+    "build:all": "npm run build && npm run build:dashboard",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node src/lib/boardLayout.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.2",

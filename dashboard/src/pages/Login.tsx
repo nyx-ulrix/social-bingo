@@ -30,7 +30,7 @@ export function LoginPage() {
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           <img
-            src="/app-icon.jpg"
+            src={`${import.meta.env.BASE_URL}app-icon.jpg`}
             alt="Social Bingo"
             className="mb-4 h-24 w-24 rounded-2xl object-cover shadow-lg"
           />

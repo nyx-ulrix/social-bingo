@@ -17,7 +17,7 @@ export function Layout() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
           <div className="flex items-center gap-3">
             <img
-              src="/app-icon.jpg"
+              src={`${import.meta.env.BASE_URL}app-icon.jpg`}
               alt="Social Bingo"
               className="h-10 w-10 rounded-lg object-cover"
             />

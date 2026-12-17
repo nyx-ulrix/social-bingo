@@ -1,0 +1,19 @@
+{
+  "name": "social-bingo",
+  "type": "static",
+  "build": "npm ci && npm run build:all",
+  "build_output": "dist",
+  "spa_fallback": {
+    "/dashboard/": "dashboard/index.html",
+    "/": "index.html"
+  },
+  "start": null,
+  "port_env": "PORT",
+  "health": "/index.html",
+  "byo_keys": [],
+  "env_needed": {
+    "VITE_SUPABASE_URL": "required, build-time, public: https://<project-ref>.supabase.co",
+    "VITE_SUPABASE_ANON_KEY": "required, build-time, public: Supabase anon (or publishable) key. RLS in supabase/migrations is what protects the data. Never set the service-role key: nothing here uses it and anything VITE_* is baked into the client bundle."
+  },
+  "notes": "One static build with two SPAs: the player app at / and the organizer dashboard at /dashboard/ (Vite base /dashboard/, React Router basename). Unknown paths under /dashboard/ must fall back to dashboard/index.html and everything else to index.html, same as vercel.json. Env vars are baked in at build time, so rebuild after changing them. Camera capture needs HTTPS (or localhost). The Supabase project (Cirrus-Bingo) is currently paused: restore it, or point the env vars at a new project set up with supabase/migrations, before deploying. Dashboard logins are Supabase Auth users that Malcolm creates in the Supabase console."
+}
