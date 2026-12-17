@@ -2,6 +2,7 @@ import { getPhotoUrl } from '../lib/supabase'
 import type { BingoTile, GallerySubmission } from '../types/database'
 
 type PlayerBoardProps = {
+  /** In the player's board order (index 0 = top-left). */
   tiles: BingoTile[]
   submissionByTileId: Map<string, GallerySubmission>
   winningPositions: Set<number>
@@ -16,10 +17,10 @@ export function PlayerBoard({
 }: PlayerBoardProps) {
   return (
     <div className="mx-auto grid max-w-2xl grid-cols-5 gap-2">
-      {tiles.map((tile) => {
+      {tiles.map((tile, index) => {
         const submission = submissionByTileId.get(tile.id)
         const completed = Boolean(submission)
-        const isWinningTile = winningPositions.has(tile.position)
+        const isWinningTile = winningPositions.has(index + 1)
 
         return (
           <button
@@ -39,12 +40,12 @@ export function PlayerBoard({
             {completed && submission ? (
               <img
                 src={getPhotoUrl(submission.storage_path)}
-                alt={`Tile ${tile.position}`}
+                alt={`Tile ${index + 1}`}
                 className="h-full w-full rounded-md object-cover"
               />
             ) : (
               <div className="flex h-full flex-col items-center justify-center text-center">
-                <span className="text-xs font-semibold text-brand-dark/40">#{tile.position}</span>
+                <span className="text-xs font-semibold text-brand-dark/40">#{index + 1}</span>
               </div>
             )}
             <span
@@ -52,7 +53,7 @@ export function PlayerBoard({
                 isWinningTile ? 'bg-amber-500/90' : 'bg-brand/80'
               }`}
             >
-              #{tile.position}
+              #{index + 1}
             </span>
           </button>
         )

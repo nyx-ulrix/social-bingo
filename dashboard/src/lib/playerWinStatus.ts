@@ -4,6 +4,7 @@ import {
   getWinningPositions,
   hasBingo,
 } from './bingoWin'
+import { boardLayout } from '../../../src/lib/boardLayout'
 import { isSupabaseConfigured, supabase } from './supabase'
 
 export type TimestampedTile = {
@@ -69,20 +70,6 @@ export function computePlayerWinStatus(submissions: TimestampedTile[]): PlayerWi
   }
 }
 
-/** @deprecated Use computePlayerWinStatus with timestamps when available. */
-export function getPlayerWinStatus(completedPositions: number[]): PlayerWinStatus {
-  const positionSet = new Set(completedPositions)
-  const winningLines = findWinningLines(positionSet)
-
-  return {
-    hasWon: hasBingo(positionSet),
-    wonAt: null,
-    winningLines,
-    winningPositions: getWinningPositions(winningLines),
-    winDescription: winningLines.length > 0 ? describeWinType(winningLines[0]) : null,
-  }
-}
-
 export function getWinStatusForPlayer(
   winMap: Map<string, PlayerWinStatus>,
   playerId: string,
@@ -95,42 +82,45 @@ export async function fetchPlayerWinMap(): Promise<Map<string, PlayerWinStatus>>
     return new Map()
   }
 
-  const { data, error } = await supabase
-    .from('submissions')
-    .select('player_id, captured_at, bingo_tiles ( position )')
+  const [tilesResult, submissionsResult] = await Promise.all([
+    supabase.from('bingo_tiles').select('id, position'),
+    supabase.from('submissions').select('player_id, tile_id, captured_at'),
+  ])
 
+  const error = tilesResult.error ?? submissionsResult.error
   if (error) {
     throw new Error(error.message)
   }
 
-  const submissionsByPlayer = new Map<string, TimestampedTile[]>()
+  const tiles = tilesResult.data ?? []
+  const submissionsByPlayer = new Map<string, Array<{ tile_id: string; captured_at: string }>>()
 
-  for (const row of data ?? []) {
-    const tile = row.bingo_tiles as { position: number } | null
-    const position = tile?.position
-    if (position == null) continue
-
+  for (const row of submissionsResult.data ?? []) {
     const existing = submissionsByPlayer.get(row.player_id) ?? []
-    existing.push({ position, captured_at: row.captured_at })
+    existing.push(row)
     submissionsByPlayer.set(row.player_id, existing)
   }
 
   const winMap = new Map<string, PlayerWinStatus>()
   for (const [playerId, submissions] of submissionsByPlayer) {
-    winMap.set(playerId, computePlayerWinStatus(submissions))
+    winMap.set(
+      playerId,
+      computePlayerWinStatus(toTimestampedTiles(submissions, boardLayout(playerId, tiles))),
+    )
   }
 
   return winMap
 }
 
-export function submissionsToTimestampedTiles(
-  submissions: Array<{ captured_at: string; bingo_tiles: { position: number } | null }>,
+/** Map submissions to positions on the player's own (shuffled) board. */
+export function toTimestampedTiles(
+  submissions: Array<{ tile_id: string; captured_at: string }>,
+  layout: string[],
 ): TimestampedTile[] {
   return submissions
-    .map((submission) => {
-      const position = submission.bingo_tiles?.position
-      if (position == null) return null
-      return { position, captured_at: submission.captured_at }
-    })
-    .filter((value): value is TimestampedTile => value != null)
+    .map((submission) => ({
+      position: layout.indexOf(submission.tile_id) + 1,
+      captured_at: submission.captured_at,
+    }))
+    .filter((tile) => tile.position > 0)
 }

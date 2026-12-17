@@ -6,7 +6,7 @@ import { findWinningLines, getWinningPositions } from '../lib/bingoWin'
 import { isSupabaseConfigured } from '../lib/supabase'
 import type { CachedPlayer } from '../lib/playerStorage'
 import { formatDisplayName } from '../lib/normalizeDisplayName'
-import { getOrCreateDisplayTiles, type DisplayTile } from '../lib/tileShuffle'
+import { getDisplayTiles, type DisplayTile } from '../lib/tileShuffle'
 import { AppLogo } from './AppLogo'
 import { BingoTile } from './BingoTile'
 import { CameraCapture } from './CameraCapture'
@@ -33,10 +33,7 @@ export function BingoGrid({ player, onSignOut, onSessionInvalid }: BingoGridProp
   const { leaderboards, loading: leaderboardsLoading, refresh: refreshLeaderboards } =
     useLeaderboards(player.id, player.suballiance_number)
 
-  const displayTiles = useMemo(() => {
-    const completed = new Set(submissions.map((submission) => submission.tile_id))
-    return getOrCreateDisplayTiles(player.id, tiles, completed)
-  }, [player.id, tiles, submissions])
+  const displayTiles = useMemo(() => getDisplayTiles(player.id, tiles), [player.id, tiles])
 
   const [selectedTile, setSelectedTile] = useState<DisplayTile | null>(null)
   const [winDismissed, setWinDismissed] = useState(false)

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 import type { BingoTile, GallerySubmission, PlayerScore } from '../types/database'
-import { computePlayerWinStatus, submissionsToTimestampedTiles } from '../lib/playerWinStatus'
+import { computePlayerWinStatus, toTimestampedTiles } from '../lib/playerWinStatus'
+import { boardLayout } from '../../../src/lib/boardLayout'
 
 export function usePlayerBoard(playerId: string | undefined) {
   const [player, setPlayer] = useState<PlayerScore | null>(null)
@@ -81,14 +82,24 @@ export function usePlayerBoard(playerId: string | undefined) {
 
   const submissionByTileId = new Map(submissions.map((submission) => [submission.tile_id, submission]))
 
+  // Same seeded order the player sees on their phone.
+  const boardTiles = useMemo(() => {
+    if (!playerId) return tiles
+    const tileById = new Map(tiles.map((tile) => [tile.id, tile]))
+    return boardLayout(playerId, tiles).map((tileId) => tileById.get(tileId)!)
+  }, [playerId, tiles])
+
   const winStatus = useMemo(
-    () => computePlayerWinStatus(submissionsToTimestampedTiles(submissions)),
-    [submissions],
+    () =>
+      computePlayerWinStatus(
+        toTimestampedTiles(submissions, boardTiles.map((tile) => tile.id)),
+      ),
+    [submissions, boardTiles],
   )
 
   return {
     player,
-    tiles,
+    tiles: boardTiles,
     submissions,
     submissionByTileId,
     winStatus,
