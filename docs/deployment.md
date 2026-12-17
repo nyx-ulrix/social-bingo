@@ -19,7 +19,7 @@ The camera needs HTTPS on phones.
 
 [`vercel.json`](../vercel.json) sets the build command (`npm run build:all`), the output folder (`dist`) and the two rewrites. Import the repo in Vercel with the root directory left at the repo root, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (or `VITE_SUPABASE_PUBLISHABLE_KEY`) under **Settings → Environment Variables**, and redeploy.
 
-Before the merge the dashboard was a second Vercel project with its own `vercel.json`. That file is gone: one project now serves both. A Vercel project still pointing at the old `social-bingo-dashboard` repo keeps working from that repo until it is removed.
+Before the merge the dashboard was a second Vercel project with its own `vercel.json`. That file is gone: one project now serves both. The old `social-bingo-dashboard` repo has been deleted, so a Vercel project still linked to it can no longer redeploy; remove it and use this one.
 
 ## Self-hosted Deployer
 
