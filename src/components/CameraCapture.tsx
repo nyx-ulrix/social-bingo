@@ -233,10 +233,22 @@ export function CameraCapture({
     onClose()
   }
 
+  // Esc closes the camera, except mid-upload.
+  const closeRef = useRef(handleClose)
+  closeRef.current = handleClose
+  useEffect(() => {
+    if (state === 'uploading') return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [state])
+
   return (
     <div className="camera-overlay" role="dialog" aria-modal="true" aria-label="Take photo">
       <div className="camera-overlay__header">
-        <button type="button" className="camera-overlay__close" onClick={handleClose}>
+        <button type="button" className="camera-overlay__close" onClick={handleClose} aria-label="Close camera">
           ✕
         </button>
         <p className="camera-overlay__prompt">{tile.prompt_text}</p>

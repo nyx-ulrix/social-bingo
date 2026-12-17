@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { describeWinType } from '../lib/bingoWin'
 
 type WinOverlayProps = {
@@ -8,6 +9,14 @@ type WinOverlayProps = {
 
 export function WinOverlay({ playerName, winningLine, onDismiss }: WinOverlayProps) {
   const winType = describeWinType(winningLine)
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onDismiss()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onDismiss])
 
   return (
     <div className="win-overlay" role="dialog" aria-modal="true" aria-label="You won">

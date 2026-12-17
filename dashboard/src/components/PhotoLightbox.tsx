@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { getPhotoUrl } from '../lib/supabase'
 import { formatDisplayNameForUi, formatGroupNumber, formatTimestamp } from '../lib/format'
 import type { GallerySubmission } from '../types/database'
@@ -8,6 +9,17 @@ type PhotoLightboxProps = {
 }
 
 export function PhotoLightbox({ submission, onClose }: PhotoLightboxProps) {
+  const open = Boolean(submission)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
   if (!submission) return null
 
   const playerName = submission.players?.display_name ?? 'Unknown player'
@@ -19,9 +31,6 @@ export function PhotoLightbox({ submission, onClose }: PhotoLightboxProps) {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-brand-dark/40 p-4"
       onClick={onClose}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') onClose()
-      }}
       role="presentation"
     >
       <div
