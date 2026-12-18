@@ -122,4 +122,13 @@ Every app also refetches after its own writes, so it still works if Realtime is 
 | `004_replace_prompts.sql` | Event-specific prompts, updated by position so ids survive |
 | `005_reset_leaderboard.sql` | `delete from submissions` (reset; destructive) |
 
-`003_players.sql` was rebuilt from the application code in December 2026: the original was run by hand in the Supabase SQL editor during the event and never committed. It matches what the code reads and writes; check it against a live project before relying on it for one that already has data. Two other hand-run scripts named in the old READMEs (`004_suballiance_number`, `005_normalize_suballiance_numbers`) are folded into it, and the optional `006_dashboard_winners` view was never needed because wins are computed in the browser.
+`003_players.sql` was run by hand in the Supabase SQL editor during the event and never committed. It was rebuilt from the application code in December 2026, then checked against the restored live project (Cirrus-Bingo): same columns, unique indexes, policies and view. It is idempotent, so it is safe on that project or a fresh one. Two other hand-run scripts named in the old READMEs (`004_suballiance_number`, `005_normalize_suballiance_numbers`) are folded into it, and the optional `006_dashboard_winners` view was never needed because wins are computed in the browser.
+
+### Live project notes (December 2026)
+
+Checked on 2026-12-18 by playing a full game with the real player app against the restored project, then removing the test player.
+
+- **Phone and dashboard agree.** The test player's top row on the phone matched the board the dashboard code rebuilds from the database, and both found the same winning line.
+- **Realtime was off during the event.** The `supabase_realtime` publication had no tables, so both apps only updated by refetching. `players` and `submissions` were added on 2026-12-18 and realtime now delivers changes.
+- **The live project lacks the storage SELECT policy** (`"Anyone can read submission photos"` in `001_initial.sql`). Without it Supabase Storage cannot see objects to delete them, so a retake left the old file in the bucket (the row itself was updated correctly). Running that policy from `001_initial.sql` makes retakes clean up again; orphaned files are the bucket objects not named in `submissions.storage_path`.
+- **The event's own boards do not match the current code.** During the event each phone kept a random layout; the current code seeds the layout from the player id. For the 211 players from the event, the dashboard's winners are computed on the seeded layout, which is not what they saw. New games are consistent.
